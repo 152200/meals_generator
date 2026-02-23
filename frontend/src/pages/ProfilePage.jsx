@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import './ProfilePage.css';
+const apiUrl = import.meta.env.VITE_API_URL;
 
 export default function ProfilePage() {
   const [form, setForm] = useState({
@@ -16,7 +16,7 @@ export default function ProfilePage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    axios.get('/api/user/profile').then(res => {
+    axios.get(`${apiUrl}/api/user/profile`).then(res => {
       if (res.data.profile) {
         setForm(res.data.profile);
         setNutrition(res.data.nutrition);
@@ -29,7 +29,7 @@ export default function ProfilePage() {
     setLoading(true);
     setError('');
     try {
-      const res = await axios.put('/api/user/profile', form);
+      const res = await axios.put(`${apiUrl}/api/user/profile`, form);
       setNutrition(res.data.nutrition);
     } catch (err) {
       setError(err.response?.data?.message || 'Error saving profile');

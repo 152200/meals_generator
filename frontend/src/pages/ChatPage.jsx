@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import './ChatPage.css';
+const apiUrl = import.meta.env.VITE_API_URL;
 
 function formatMessage(text) {
   // Convert markdown-like formatting to HTML
@@ -36,7 +36,7 @@ export default function ChatPage() {
 
   useEffect(() => {
     // Load history
-    axios.get('/api/chat/history').then(res => {
+    axios.get(`${apiUrl}/api/chat/history`).then(res => {
       const history = res.data.map(h => ({ role: h.role, content: h.content }));
       if (history.length === 0) {
         setMessages([{
@@ -47,7 +47,7 @@ export default function ChatPage() {
         setMessages(history);
       }
     }).catch(() => {
-      axios.get('/api/user/profile').then(res => {
+      axios.get(`${apiUrl}/api/user/profile`).then(res => {
         if (!res.data.profile) setHasProfile(false);
       });
     });
@@ -66,7 +66,7 @@ export default function ChatPage() {
     setLoading(true);
 
     try {
-      const res = await axios.post('/api/chat', { message: msg });
+      const res = await axios.post(`${apiUrl}/api/chat`, { message: msg });
       setMessages(prev => [...prev, { role: 'assistant', content: res.data.message }]);
     } catch (err) {
       setMessages(prev => [...prev, {
@@ -80,7 +80,7 @@ export default function ChatPage() {
   };
 
   const clearHistory = async () => {
-    await axios.delete('/api/chat/history');
+    await axios.delete(`${apiUrl}/api/chat/history`);
     setMessages([{
       role: 'assistant',
       content: "Chat cleared! 🌱 Fresh start — what meal plan shall we create today?"
